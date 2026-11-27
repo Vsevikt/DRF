@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Product
+from .models import Product, Category
+
 
 class ProductModelSerializer(serializers.ModelSerializer):
     """
@@ -48,5 +49,25 @@ class ProductSerializer(serializers.Serializer):
         instance.description = validated_data.get('description')
         instance.save()
         return instance
-    
-    
+
+
+class CategoryModelSerializer(serializers.ModelSerializer):
+    """
+    props
+    """
+
+    class Meta:
+        model = Category
+        fields = "__all__"
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    categoryId = serializers.IntegerField(source='id', read_only=True)
+    fullInfo = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Category
+        fields = ['categoryId', 'name', 'fullInfo']
+
+    def get_fullInfo(self, instance):
+        return f"{instance.id}-{instance.name}"

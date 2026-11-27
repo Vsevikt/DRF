@@ -23,8 +23,9 @@ APIView
     def patch(self, request)
 
 """
-from .serializers import ProductSerializer, ProductModelSerializer
-from .models import Product
+from .serializers import ProductSerializer, ProductModelSerializer, CategorySerializer
+from .models import Product, Category
+
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
@@ -126,3 +127,34 @@ class ExampleView(APIView):
         r.status_code = status.HTTP_200_OK
         # return Response({'status': status.HTTP_200_OK, 'message':'Ok'})
         return r
+
+
+
+class CategoryView:
+    def get(self, request: Request, id):
+        try:
+            category = Category.objects.get(id=id)
+            return Response({
+                "status": status.HTTP_200_OK,
+                "message": "Ok",
+                "data": CategorySerializer(category).data
+            }, status.HTTP_200_OK)
+        except ObjectDoesNotExist:
+            return Response({
+                "status": status.HTTP_404_NOT_FOUND,
+                "message": "Category not found",
+                "data": None
+            }, status.HTTP_404_NOT_FOUND)
+
+
+class CategoryListView(APIView):
+    def get(self, request: Request):
+        categories = Category.objects.all()
+
+        serializer = CategorySerializer(categories, many=True)
+
+        return Response({
+            "status": status.HTTP_200_OK,
+            "message": "Ok",
+            "data": CategorySerializer(categories, many=True).data
+        }, status.HTTP_200_OK)
