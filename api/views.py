@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework.views import APIView
@@ -23,7 +24,7 @@ APIView
     def patch(self, request)
 
 """
-from .serializers import ProductSerializer, ProductModelSerializer, CategorySerializer
+from .serializers import ProductSerializer, ProductModelSerializer, CategorySerializer, CategoryModelSerializer
 from .models import Product, Category
 
 
@@ -129,22 +130,58 @@ class ExampleView(APIView):
         return r
 
 
+class ProductViewSet(viewsets.ModelViewSet):
+    queryset = Product.objects.all()
+    serializer_class = ProductModelSerializer
+    def list(self, request, *args, **kwargs):
+        print(request)
+        return super().list(request, *args, **kwargs)
 
-class CategoryView:
+
+class CategoryView(APIView):
     def get(self, request: Request, id):
         try:
             category = Category.objects.get(id=id)
+
             return Response({
                 "status": status.HTTP_200_OK,
                 "message": "Ok",
                 "data": CategorySerializer(category).data
-            }, status.HTTP_200_OK)
-        except ObjectDoesNotExist:
+            }, status=status.HTTP_200_OK)
+
+        except Category.DoesNotExist:
             return Response({
                 "status": status.HTTP_404_NOT_FOUND,
                 "message": "Category not found",
                 "data": None
-            }, status.HTTP_404_NOT_FOUND)
+            }, status=status.HTTP_404_NOT_FOUND)
+
+    class CategoryView(APIView):
+        def put(self, request, id):
+            category = get_object_or_404(Category, id=id)
+
+            serializer = CategorySerializer(
+                category,
+                data=request.data
+            )
+
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data)
+
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, id):
+        category = Category.objects.get(id=id)
+        category.delete()
+
+        return Response(
+            {"message": "Category deleted successfully"},
+            status=status.HTTP_200_OK
+        )
 
 
 class CategoryListView(APIView):
@@ -158,3 +195,11 @@ class CategoryListView(APIView):
             "message": "Ok",
             "data": CategorySerializer(categories, many=True).data
         }, status.HTTP_200_OK)
+
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    queryset = Category.objects.all()
+    serializer_class = CategoryModelSerializer
+    def list(self, request, *args, **kwargs):
+        print(request)
+        return super().list(request, *args, **kwargs)

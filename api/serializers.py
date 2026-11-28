@@ -62,7 +62,9 @@ class CategoryModelSerializer(serializers.ModelSerializer):
 
 
 class CategorySerializer(serializers.ModelSerializer):
-    categoryId = serializers.IntegerField(source='id', read_only=True)
+    categoryId = serializers.UUIDField(source='id',
+                                      read_only=True,
+                                      required=False)
     fullInfo = serializers.SerializerMethodField()
 
     class Meta:
@@ -71,3 +73,15 @@ class CategorySerializer(serializers.ModelSerializer):
 
     def get_fullInfo(self, instance):
         return f"{instance.id}-{instance.name}"
+
+    def create(self, validated_data):
+        print("Validate data: ", validated_data)
+        return Category.objects.create(**validated_data)
+
+    def update(self, instance: Category, validated_data):
+        instance.name = validated_data.get('name', instance.name)
+        instance.save()
+        return instance
+
+    def delete(self, instance: Category):
+        instance.delete()

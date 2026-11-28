@@ -14,5 +14,6 @@ class Product(models.Model):
 
 
 class Category(models.Model):
-    id = models.IntegerField(primary_key=True)
+    id = models.UUIDField(primary_key=True,
+                          default=uuid.uuid4)
     name = models.CharField(max_length=255)
